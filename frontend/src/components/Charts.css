@@ -1,0 +1,24 @@
+.charts{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:30px;
+    margin-top:40px;
+}
+
+.chart-card{
+    background:#1e293b;
+    padding:25px;
+    border-radius:16px;
+}
+
+.chart-card h2{
+    margin-bottom:20px;
+}
+
+@media(max-width:900px){
+
+.charts{
+    grid-template-columns:1fr;
+}
+
+}

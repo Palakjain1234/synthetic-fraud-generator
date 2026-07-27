@@ -1,0 +1,48 @@
+.auth-container {
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#0f172a;
+}
+
+.auth-box{
+    width:400px;
+    background:#1e293b;
+    padding:40px;
+    border-radius:15px;
+    color:white;
+    text-align:center;
+}
+
+.auth-box form{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.auth-box input{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#0f172a;
+    color:white;
+}
+
+.auth-box button{
+    padding:12px;
+    background:#3b82f6;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.auth-box button:hover{
+    background:#2563eb;
+}
+
+.auth-box a{
+    color:#3b82f6;
+    text-decoration:none;
+}

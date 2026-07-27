@@ -1,0 +1,73 @@
+.upload-page{
+
+    padding:40px;
+
+    min-height:100vh;
+
+    background:#0f172a;
+
+}
+
+.upload-page h1{
+
+    margin-bottom:40px;
+
+}
+
+.upload-box{
+
+    width:700px;
+
+    margin:auto;
+
+    border:3px dashed #3b82f6;
+
+    border-radius:20px;
+
+    padding:60px;
+
+    text-align:center;
+
+    background:#1e293b;
+
+}
+
+.upload-icon{
+
+    font-size:70px;
+
+    margin-bottom:20px;
+
+}
+
+.upload-box h2{
+
+    margin-bottom:10px;
+
+}
+
+.upload-box p{
+
+    color:#94a3b8;
+
+    margin-bottom:25px;
+
+}
+
+.upload-box input{
+
+    margin-top:15px;
+
+}
+
+.file-card{
+
+    margin-top:30px;
+
+    background:#0f172a;
+
+    padding:20px;
+
+    border-radius:12px;
+
+}

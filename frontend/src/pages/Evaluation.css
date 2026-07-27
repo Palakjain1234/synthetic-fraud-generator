@@ -1,0 +1,84 @@
+.evaluation-page{
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    padding:40px;
+}
+
+.subtitle{
+    color:#94a3b8;
+    margin-bottom:35px;
+}
+
+.metric-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:25px;
+    margin-bottom:40px;
+}
+
+.metric-card{
+    background:#1e293b;
+    padding:30px;
+    border-radius:16px;
+    transition:.3s;
+}
+
+.metric-card:hover{
+    transform:translateY(-5px);
+}
+
+.metric-card h3{
+    color:#94a3b8;
+}
+
+.metric-card h1{
+    color:#3b82f6;
+    font-size:42px;
+    margin:15px 0;
+}
+
+.comparison{
+    background:#1e293b;
+    padding:30px;
+    border-radius:16px;
+    margin-bottom:35px;
+}
+
+.comparison table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+.comparison th{
+    background:#2563eb;
+    padding:15px;
+}
+
+.comparison td{
+    padding:15px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    text-align:center;
+}
+
+.quality{
+    background:#1e293b;
+    padding:30px;
+    border-radius:16px;
+}
+
+.quality-card{
+    margin-top:18px;
+    padding:18px;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.success{
+    background:#14532d;
+}
+
+.warning{
+    background:#854d0e;
+}
