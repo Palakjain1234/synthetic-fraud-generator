@@ -1,21 +1,48 @@
-# Experiment 01
+# Experiment 01 - Baseline Synthetic Fraud Generator
+
+## Version
+v0.1
 
 ## Objective
-Build the first working synthetic fraud generation pipeline using the IEEE-CIS Fraud Detection dataset.
+Build the first end-to-end synthetic fraud generation pipeline using the IEEE-CIS Fraud Detection dataset.
 
 ## Dataset
-IEEE-CIS Fraud Detection
+- IEEE-CIS Fraud Detection
+- train_transaction.csv
+- train_identity.csv
 
-## Completed Modules
-- Dataset Loading
-- Data Preprocessing
-- AutoEncoder
-- Conditional WGAN-GP
-- Synthetic Fraud Generation
-- PCA Evaluation
+## Pipeline
 
-## Status
-Baseline completed successfully.
+IEEE Dataset
+      ↓
+Data Preprocessing
+      ↓
+AutoEncoder
+      ↓
+Conditional WGAN-GP
+      ↓
+Synthetic Fraud Generation
+      ↓
+PCA Evaluation
 
-## Next Goal
-Improve model quality using a better representation learning technique.
+## Models
+
+AutoEncoder
+
+Conditional WGAN-GP
+
+## Outputs
+
+- Synthetic Fraud Dataset
+- PCA Visualization
+- Feature Distribution Comparison
+
+## Current Limitations
+
+- Vanilla AutoEncoder
+- Limited evaluation metrics
+- Generator requires improvement
+
+## Next Experiment
+
+Replace the vanilla AutoEncoder with a Denoising AutoEncoder.
