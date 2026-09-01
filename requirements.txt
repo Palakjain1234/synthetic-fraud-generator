@@ -1,0 +1,27 @@
+# ── Web framework ─────────────────────────────
+flask>=2.3.0,<4.0.0
+werkzeug>=2.3.0,<4.0.0
+flask-cors>=4.0.0
+
+# ── Core data / ML ────────────────────────────
+pandas>=1.5.0
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.2.0
+
+# ── Synthetic data (primary engine) ───────────
+sdv>=1.0.0
+
+# ── Deep learning (Engine A/B — optional) ────
+# torch>=2.0.0          # Uncomment if using GAN training
+# torchvision>=0.15.0   # Uncomment if using GAN training
+
+# ── LLM-based generation (Engine A — optional) ─
+# be-great>=0.0.4       # Uncomment to enable GReaT engine
+
+# ── File format support ────────────────────────
+openpyxl>=3.1.0
+xlrd>=2.0.0
+
+# ── Utilities ─────────────────────────────────
+python-dotenv>=1.0.0

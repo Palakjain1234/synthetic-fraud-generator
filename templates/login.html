@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudSynth — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 480px 420px;
+      min-height: 560px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    /* Left panel */
+    .brand {
+      background: #1a2332;
+      color: #fff;
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .brand-mark .dot {
+      width: 36px;
+      height: 36px;
+      background: #3b82f6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-mark .dot svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+    }
+
+    .brand-mark span {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .brand p {
+      font-size: 15px;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .feature-list li .check {
+      width: 20px;
+      height: 20px;
+      background: rgba(59,130,246,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-list li .check svg {
+      width: 11px;
+      height: 11px;
+      stroke: #60a5fa;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Right panel */
+    .form-panel {
+      background: #ffffff;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .form-sub {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 28px;
+    }
+
+    .demo-hint {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #78350f;
+      margin-bottom: 24px;
+    }
+
+    .demo-hint strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .alert.show { display: block; }
+    .alert.error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .alert.success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover    { background: #1e40af; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .switch-link a {
+      color: #1d4ed8;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .switch-link a:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    .footer-note {
+      margin-top: auto;
+      padding-top: 24px;
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    @media (max-width: 780px) {
+      .page { grid-template-columns: 1fr; }
+      .brand { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-mark">
+      <div class="dot">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span>FraudSynth</span>
+    </div>
+
+    <h1>Synthetic data generation for fraud teams</h1>
+    <p>Generate statistically faithful synthetic datasets from any tabular source. No privacy risk, no data sharing.</p>
+
+    <ul class="feature-list">
+      <li>
+        <span class="check">
+          <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </span>
+        SDV GaussianCopula and CTGAN engines
+      </li>
+      <li>
+        <span class="check">
+          <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </span>
+        Quality and privacy scores per generation
+      </li>
+      <li>
+        <span class="check">
+          <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </span>
+        Real vs synthetic distribution comparison
+      </li>
+      <li>
+        <span class="check">
+          <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </span>
+        Works with any CSV — no schema required
+      </li>
+    </ul>
+  </div>
+
+  <!-- Form -->
+  <div class="form-panel">
+
+    <!-- Login -->
+    <div id="loginSection">
+      <div class="form-title">Sign in</div>
+      <div class="form-sub">Access your FraudSynth workspace</div>
+
+      <div class="demo-hint">
+        <strong>Demo credentials</strong>
+        demo@fraudsynth.com &nbsp;/&nbsp; demo123
+      </div>
+
+      <div class="alert" id="loginAlert"></div>
+
+      <form onsubmit="doLogin(event)">
+        <div class="field">
+          <label for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" placeholder="you@company.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">Sign in</button>
+      </form>
+
+      <div class="switch-link">
+        No account? <a onclick="showSignup()">Create one</a>
+      </div>
+    </div>
+
+    <!-- Signup -->
+    <div id="signupSection" class="hidden">
+      <div class="form-title">Create account</div>
+      <div class="form-sub">Get started with FraudSynth</div>
+
+      <div class="alert" id="signupAlert"></div>
+
+      <form onsubmit="doSignup(event)">
+        <div class="field">
+          <label for="signupName">Full name</label>
+          <input type="text" id="signupName" placeholder="Jane Smith" required />
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email address</label>
+          <input type="email" id="signupEmail" placeholder="you@company.com" required />
+        </div>
+        <div class="field">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Minimum 6 characters" required />
+        </div>
+        <div class="field">
+          <label for="signupConfirm">Confirm password</label>
+          <input type="password" id="signupConfirm" placeholder="Repeat password" required />
+        </div>
+        <button type="submit" class="btn-primary" id="signupBtn">Create account</button>
+      </form>
+
+      <div class="switch-link">
+        Already have an account? <a onclick="showLogin()">Sign in</a>
+      </div>
+    </div>
+
+    <div class="footer-note">FraudSynth &copy; 2026 &middot; Research use</div>
+  </div>
+</div>
+
+<script>
+function alert_(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'alert ' + type + ' show';
+}
+function clearAlert(id) { document.getElementById(id).className = 'alert'; }
+
+function showSignup() {
+  document.getElementById('loginSection').classList.add('hidden');
+  document.getElementById('signupSection').classList.remove('hidden');
+}
+function showLogin() {
+  document.getElementById('signupSection').classList.add('hidden');
+  document.getElementById('loginSection').classList.remove('hidden');
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  clearAlert('loginAlert');
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (data.success) { btn.textContent = 'Redirecting...'; window.location.href = '/'; }
+    else { alert_('loginAlert', data.error || 'Login failed', 'error'); btn.disabled=false; btn.textContent='Sign in'; }
+  } catch(err) {
+    alert_('loginAlert', 'Connection error', 'error');
+    btn.disabled=false; btn.textContent='Sign in';
+  }
+}
+
+async function doSignup(e) {
+  e.preventDefault();
+  clearAlert('signupAlert');
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const confirm = document.getElementById('signupConfirm').value;
+  if (password !== confirm) { alert_('signupAlert','Passwords do not match','error'); return; }
+  if (password.length < 6) { alert_('signupAlert','Password must be at least 6 characters','error'); return; }
+  const btn = document.getElementById('signupBtn');
+  btn.disabled=true; btn.textContent='Creating account...';
+  try {
+    const res = await fetch('/api/signup', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email, password})
+    });
+    const data = await res.json();
+    if (data.success) { btn.textContent='Redirecting...'; window.location.href='/'; }
+    else { alert_('signupAlert', data.error||'Signup failed','error'); btn.disabled=false; btn.textContent='Create account'; }
+  } catch(err) {
+    alert_('signupAlert','Connection error','error');
+    btn.disabled=false; btn.textContent='Create account';
+  }
+}
+</script>
+</body>
+</html>

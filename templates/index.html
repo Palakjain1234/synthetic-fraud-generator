@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudSynth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #1d4ed8;
+      --blue-h:     #1e40af;
+      --blue-light: #eff6ff;
+      --blue-mid:   #bfdbfe;
+      --green:      #15803d;
+      --green-light:#f0fdf4;
+      --green-mid:  #bbf7d0;
+      --amber:      #b45309;
+      --amber-light:#fffbeb;
+      --red:        #dc2626;
+      --red-light:  #fef2f2;
+      --slate-900:  #0f172a;
+      --slate-700:  #334155;
+      --slate-500:  #64748b;
+      --slate-300:  #cbd5e1;
+      --slate-200:  #e2e8f0;
+      --slate-100:  #f1f5f9;
+      --slate-50:   #f8fafc;
+      --white:      #ffffff;
+      --sidebar:    220px;
+      --topbar:     52px;
+      --radius:     10px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--slate-100);
+      color: var(--slate-900);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: var(--topbar);
+      background: var(--slate-900);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px 0 0;
+    }
+
+    .topbar-brand {
+      width: var(--sidebar);
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 20px;
+      color: var(--white); font-size: 15px; font-weight: 700;
+      letter-spacing: -0.2px; text-decoration: none;
+    }
+
+    .topbar-brand .logo-box {
+      width: 28px; height: 28px;
+      background: var(--blue);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-brand .logo-box svg {
+      width: 16px; height: 16px;
+      stroke: #fff; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    .topbar-user {
+      font-size: 13px;
+      color: var(--slate-300);
+    }
+
+    .topbar-user strong { color: var(--white); font-weight: 600; }
+
+    .btn-signout {
+      font-size: 12px; font-weight: 500;
+      color: var(--slate-300);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-signout:hover { background: rgba(255,255,255,0.13); color: #fff; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed; top: var(--topbar); left: 0; bottom: 0;
+      width: var(--sidebar);
+      background: var(--white);
+      border-right: 1px solid var(--slate-200);
+      display: flex; flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      padding: 20px 12px 8px;
+    }
+
+    .nav-label {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--slate-500);
+      padding: 0 8px 8px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13.5px; font-weight: 500;
+      color: var(--slate-700);
+      cursor: pointer;
+      border: none; background: none; width: 100%; text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .nav-item svg {
+      width: 15px; height: 15px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover { background: var(--slate-100); color: var(--slate-900); }
+    .nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .engine-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--slate-500);
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--slate-300); flex-shrink: 0;
+    }
+    .status-dot.on  { background: #22c55e; }
+    .status-dot.warn { background: #f59e0b; }
+
+    /* ── Main ── */
+    .main {
+      margin-left: var(--sidebar);
+      margin-top: var(--topbar);
+      padding: 28px 28px 40px;
+      min-height: calc(100vh - var(--topbar));
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      font-size: 20px; font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .page-header p {
+      font-size: 13px; color: var(--slate-500); margin-top: 3px;
+    }
+
+    /* ── Panels ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 14px; font-weight: 600; color: var(--slate-900);
+    }
+
+    .card-body { padding: 20px; }
+
+    /* ── Upload zone ── */
+    .upload-zone {
+      border: 2px dashed var(--slate-200);
+      border-radius: 8px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .upload-zone:hover, .upload-zone.over {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .upload-zone.loaded {
+      border-style: solid;
+      border-color: #22c55e;
+      background: var(--green-light);
+    }
+
+    .upload-icon {
+      width: 36px; height: 36px;
+      background: var(--slate-100);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .upload-icon svg {
+      width: 18px; height: 18px;
+      stroke: var(--slate-500); fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .upload-zone p {
+      font-size: 14px; color: var(--slate-700); font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .upload-zone small {
+      font-size: 12px; color: var(--slate-500);
+    }
+
+    .file-pill {
+      display: none;
+      margin-top: 12px;
+      background: var(--green-light);
+      border: 1px solid var(--green-mid);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+    }
+    .file-pill.show { display: inline-block; }
+
+    /* ── Engine selector ── */
+    .engine-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .engine-card {
+      border: 1.5px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .engine-card input[type=radio] {
+      position: absolute; opacity: 0; pointer-events: none;
+    }
+
+    .engine-card:hover { border-color: var(--slate-300); }
+
+    .engine-card.selected {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .engine-card .ec-name {
+      font-size: 13px; font-weight: 600;
+      color: var(--slate-900); margin-bottom: 3px;
+    }
+
+    .engine-card .ec-desc {
+      font-size: 11px; color: var(--slate-500); line-height: 1.4;
+    }
+
+    .engine-card .ec-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 2px 7px; border-radius: 4px;
+    }
+
+    .tag-rec  { background: #dcfce7; color: #15803d; }
+    .tag-ml   { background: #dbeafe; color: #1e40af; }
+    .tag-fast { background: #fef9c3; color: #a16207; }
+    .tag-ent  { background: #f3e8ff; color: #6d28d9; }
+
+    /* ── Slider ── */
+    .field-label {
+      font-size: 13px; font-weight: 600;
+      color: var(--slate-700); margin-bottom: 8px;
+    }
+
+    .slider-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    input[type=range] {
+      flex: 1; accent-color: var(--blue);
+    }
+
+    .slider-num {
+      min-width: 64px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px; font-weight: 600;
+      text-align: center;
+      padding: 4px 10px; border-radius: 6px;
+    }
+
+    /* ── Progress ── */
+    .progress-wrap {
+      background: var(--slate-200);
+      border-radius: 99px;
+      height: 6px; overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-text {
+      font-size: 12px; color: var(--slate-500);
+      margin-top: 6px; text-align: center;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 20px;
+      border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+    }
+
+    .btn svg {
+      width: 14px; height: 14px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:not(:disabled):hover { filter: brightness(0.93); }
+    .btn:not(:disabled):active { transform: scale(0.98); }
+
+    .btn-primary  { background: var(--blue); color: #fff; }
+    .btn-success  { background: #16a34a; color: #fff; }
+    .btn-outline  {
+      background: var(--white); color: var(--blue);
+      border: 1.5px solid var(--blue);
+    }
+    .btn-ghost {
+      background: var(--slate-100); color: var(--slate-700);
+    }
+
+    .btn-lg { padding: 12px 28px; font-size: 14px; }
+
+    /* ── Stat row ── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-card .sc-label {
+      font-size: 12px; color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+
+    .stat-card .sc-val {
+      font-size: 26px; font-weight: 700;
+      line-height: 1; color: var(--slate-900);
+    }
+
+    .stat-card .sc-val.blue   { color: var(--blue); }
+    .stat-card .sc-val.green  { color: var(--green); }
+    .stat-card .sc-val.amber  { color: var(--amber); }
+
+    .stat-card .sc-sub {
+      font-size: 11px; color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    /* ── Tabs ── */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 0 20px;
+    }
+
+    .tab-btn {
+      padding: 12px 16px;
+      font-size: 13px; font-weight: 500;
+      color: var(--slate-500);
+      border: none; background: none; cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover { color: var(--slate-900); }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+    .tab-pane { display: none; padding: 20px; }
+    .tab-pane.active { display: block; }
+
+    /* ── Table ── */
+    .tbl-wrap {
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+      border-radius: 6px;
+      border: 1px solid var(--slate-200);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    thead th {
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-weight: 600;
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+      position: sticky; top: 0;
+    }
+
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--slate-50); }
+
+    /* ── Quality section ── */
+    .quality-split {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .quality-score-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .quality-num {
+      font-size: 52px; font-weight: 800;
+      line-height: 1; color: var(--slate-900);
+    }
+
+    .quality-num.q-good  { color: var(--green); }
+    .quality-num.q-ok    { color: var(--amber); }
+    .quality-num.q-poor  { color: var(--red); }
+
+    .quality-label {
+      font-size: 12px; color: var(--slate-500);
+      margin-top: 6px;
+    }
+
+    .quality-grade {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 99px;
+    }
+
+    .grade-good { background: var(--green-light); color: var(--green); }
+    .grade-ok   { background: var(--amber-light); color: var(--amber); }
+    .grade-poor { background: var(--red-light);   color: var(--red);   }
+
+    .metric-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .metric-card .mc-label {
+      font-size: 11px; color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+
+    .metric-card .mc-val {
+      font-size: 20px; font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    /* ── Charts ── */
+    .chart-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .chart-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .chart-title {
+      font-size: 12px; font-weight: 600;
+      color: var(--slate-600);
+      margin-bottom: 10px;
+    }
+
+    .chart-box canvas { max-height: 180px; }
+
+    /* ── History ── */
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .hist-row {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
+
+    .hist-row .hr-ts {
+      font-size: 11px; color: var(--slate-500); margin-bottom: 3px;
+    }
+
+    .hist-row .hr-title {
+      font-size: 13px; font-weight: 600; color: var(--slate-900);
+    }
+
+    .hist-row .hr-engine {
+      font-size: 11px; color: var(--slate-500); margin-top: 2px;
+    }
+
+    .hist-score {
+      font-size: 18px; font-weight: 800;
+      min-width: 48px; text-align: right;
+    }
+
+    /* ── About ── */
+    .about-wrap { max-width: 640px; }
+    .about-wrap h2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .about-wrap p  { font-size: 13px; color: var(--slate-600); line-height: 1.65; margin-bottom: 12px; }
+
+    .about-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .about-table th, .about-table td {
+      border: 1px solid var(--slate-200);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .about-table th { background: var(--slate-50); font-weight: 600; color: var(--slate-700); }
+
+    /* ── Toast ── */
+    #toasts {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .toast {
+      min-width: 240px; max-width: 340px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+      color: #fff;
+      animation: toastIn 0.25s ease;
+    }
+
+    .toast.success { background: #15803d; }
+    .toast.error   { background: var(--red); }
+    .toast.info    { background: var(--blue); }
+
+    @keyframes toastIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--slate-200); margin: 16px 0; }
+
+    .hidden { display: none !important; }
+    .mt-3   { margin-top: 12px; }
+    .mt-4   { margin-top: 16px; }
+    .mt-6   { margin-top: 24px; }
+    .mb-4   { margin-bottom: 16px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      .engine-grid { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: 1fr; }
+      .chart-grid  { grid-template-columns: 1fr; }
+      .quality-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+    }
+
+    /* Inline SVG helpers */
+    .ico { display:inline-block; vertical-align:middle; }
+    .ico svg {
+      width:14px; height:14px;
+      stroke:currentColor; fill:none;
+      stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+  <a class="topbar-brand" href="/">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    FraudSynth
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-user">Signed in as <strong id="topUser">User</strong></span>
+    <a href="/logout" class="btn-signout">Sign out</a>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="nav-section">
+    <div class="nav-label">Workspace</div>
+    <button class="nav-item active" onclick="showPanel('generate', this)">
+      <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Generate
+    </button>
+    <button class="nav-item" onclick="showPanel('history', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      History
+    </button>
+    <button class="nav-item" onclick="showPanel('about', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      About
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="engine-badge">
+      <span class="status-dot" id="sdvDot"></span>
+      <span id="sdvLabel" style="font-size:11px;color:var(--slate-500);">Checking...</span>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- ── Generate panel ── -->
+  <div class="panel active" id="panel-generate">
+
+    <div class="page-header">
+      <h1>Generate Synthetic Data</h1>
+      <p>Upload a dataset, choose a generation engine, and download statistically faithful synthetic records.</p>
+    </div>
+
+    <!-- Upload -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <span class="card-title">Dataset</span>
+        <span id="datasetBadge" class="hidden"
+              style="font-size:11px;font-weight:600;background:var(--green-light);
+                     color:var(--green);padding:3px 10px;border-radius:99px;">
+          Loaded
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="upload-zone" id="dropZone"
+             ondragover="handleDragOver(event)"
+             ondragleave="handleDragLeave(event)"
+             ondrop="handleDrop(event)"
+             onclick="document.getElementById('csvFile').click()">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p>Drag a CSV file here, or click to browse</p>
+          <small>Supports any tabular CSV file</small>
+        </div>
+        <input type="file" id="csvFile" accept=".csv" class="hidden" onchange="handleFileSelect(event)" />
+        <div class="file-pill" id="filePill"></div>
+      </div>
+    </div>
+
+    <!-- Config -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <span class="card-title">Configuration</span>
+      </div>
+      <div class="card-body">
+
+        <div class="mb-4">
+          <div class="field-label">Generation Engine</div>
+          <div class="engine-grid" id="engineGrid">
+
+            <label class="engine-card selected">
+              <input type="radio" name="eng" value="auto" checked />
+              <div class="ec-name">Auto</div>
+              <div class="ec-desc">GaussianCopula → CTGAN → Fallback</div>
+              <span class="ec-tag tag-rec">Recommended</span>
+            </label>
+
+            <label class="engine-card">
+              <input type="radio" name="eng" value="gaussian" />
+              <div class="ec-name">Gaussian Copula</div>
+              <div class="ec-desc">Copula modeling, fast on numeric data</div>
+              <span class="ec-tag tag-fast">Fast</span>
+            </label>
+
+            <label class="engine-card">
+              <input type="radio" name="eng" value="ctgan" />
+              <div class="ec-name">CTGAN</div>
+              <div class="ec-desc">Conditional GAN, handles complex distributions</div>
+              <span class="ec-tag tag-ml">Deep Learning</span>
+            </label>
+
+            <label class="engine-card" style="border-color:#a78bfa;">
+              <input type="radio" name="eng" value="advanced" />
+              <div class="ec-name" style="color:#6d28d9;">Advanced (WGAN-GP)</div>
+              <div class="ec-desc">CPAC Autoencoder + WGAN-GP pipeline</div>
+              <span class="ec-tag tag-ent">Enterprise</span>
+            </label>
+
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="field-label">Number of Records</div>
+          <div class="slider-row">
+            <input type="range" id="samplesRange" min="10" max="10000" step="10" value="500"
+                   oninput="document.getElementById('samplesVal').textContent = parseInt(this.value).toLocaleString()" />
+            <span class="slider-num" id="samplesVal">500</span>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div id="progressSection" class="hidden mt-3">
+          <div class="progress-wrap">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text" id="progressText">Starting...</div>
+        </div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary btn-lg" id="generateBtn" onclick="doGenerate()" disabled>
+            Run Generation
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsSection" class="hidden">
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="sc-label">Records Generated</div>
+          <div class="sc-val green" id="rRecords">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Quality Score</div>
+          <div class="sc-val blue" id="rQuality">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Privacy Score</div>
+          <div class="sc-val amber" id="rPrivacy">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Engine Used</div>
+          <div class="sc-val" id="rEngine"
+               style="font-size:11px;font-weight:600;color:var(--slate-600);margin-top:6px;">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('preview',this)">Data Preview</button>
+          <button class="tab-btn" onclick="switchTab('quality',this)">Quality Metrics</button>
+          <button class="tab-btn" onclick="switchTab('charts',this)">Distributions</button>
+          <button class="tab-btn" onclick="switchTab('columns',this)">Column Analysis</button>
+        </div>
+
+        <!-- Preview -->
+        <div class="tab-pane active" id="tab-preview">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:12px;color:var(--slate-500);">Showing first 20 rows</span>
+            <a id="dlBtn" href="#" class="btn btn-success btn-sm hidden"
+               style="font-size:12px;padding:7px 14px;">
+              Download CSV
+            </a>
+          </div>
+          <div class="tbl-wrap" id="previewTbl"></div>
+        </div>
+
+        <!-- Quality -->
+        <div class="tab-pane" id="tab-quality">
+          <div class="quality-split">
+            <div class="quality-score-box">
+              <div class="quality-num" id="qBig">—</div>
+              <div class="quality-label">Quality Score</div>
+              <div class="quality-grade" id="qGrade"></div>
+            </div>
+            <div class="metric-grid" id="metricCards"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="tbl-wrap" id="qualityTbl"></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="tab-pane" id="tab-charts">
+          <p style="font-size:12px;color:var(--slate-500);margin-bottom:14px;">
+            Real vs synthetic value distributions — first 6 columns
+          </p>
+          <div class="chart-grid" id="chartGrid"></div>
+        </div>
+
+        <!-- Columns -->
+        <div class="tab-pane" id="tab-columns">
+          <div class="tbl-wrap" id="columnsTbl"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── History panel ── -->
+  <div class="panel" id="panel-history">
+    <div class="page-header">
+      <h1>Generation History</h1>
+      <p>Your last 10 generation runs this session.</p>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent runs</span>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;" onclick="loadHistory()">Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="history-list" id="histList">
+          <p style="font-size:13px;color:var(--slate-500);">No runs yet. Generate some data first.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── About panel ── -->
+  <div class="panel" id="panel-about">
+    <div class="page-header">
+      <h1>About FraudSynth</h1>
+    </div>
+    <div class="card">
+      <div class="card-body about-wrap">
+        <h2>FraudSynth v2.0</h2>
+        <p>
+          FraudSynth generates high-fidelity synthetic tabular data for fraud detection teams.
+          It preserves statistical properties of the original dataset while ensuring privacy —
+          no real records are included in the output.
+        </p>
+
+        <h2 style="margin-top:20px;">Generation Engines</h2>
+        <table class="about-table">
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>Method</th>
+              <th>Best for</th>
+              <th>Speed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Auto</td><td>GaussianCopula → CTGAN → Fallback</td><td>General use</td><td>Fast</td></tr>
+            <tr><td>Gaussian Copula</td><td>Copula modeling</td><td>Numeric-heavy data</td><td>Very fast</td></tr>
+            <tr><td>CTGAN</td><td>Conditional GAN</td><td>Complex distributions</td><td>Moderate</td></tr>
+            <tr><td>Advanced (WGAN-GP)</td><td>CPAC + WGAN-GP</td><td>Enterprise / fraud subtypes</td><td>Moderate</td></tr>
+          </tbody>
+        </table>
+
+        <h2 style="margin-top:20px;">Scoring</h2>
+        <p>
+          <strong>Quality Score</strong> — 70% statistical fidelity + 30% distribution similarity.
+          Scores above 80 are considered production-ready.
+        </p>
+        <p>
+          <strong>Privacy Score</strong> — Based on minimum nearest-neighbour distance in normalised
+          feature space. Higher scores indicate synthetic records are further from real records.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toasts"></div>
+
+<script>
+// ── State ──────────────────────────────────────
+let charts = {};
+let currentFile = null;
+
+// ── Init ────────────────────────────────────────
+(async () => {
+  try {
+    const st = await api('/api/status');
+    document.getElementById('topUser').textContent = st.user || 'User';
+    const dot = document.getElementById('sdvDot');
+    const lbl = document.getElementById('sdvLabel');
+    if (st.sdv_available) {
+      dot.classList.add('on');
+      lbl.textContent = 'SDV engine ready';
+    } else {
+      dot.classList.add('warn');
+      lbl.textContent = 'SDV not found (fallback)';
+    }
+  } catch (e) {
+    window.location.href = '/login';
+  }
+})();
+
+// Engine card click handler
+document.querySelectorAll('.engine-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.engine-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    card.querySelector('input[type=radio]').checked = true;
+  });
+});
+
+// ── Navigation ──────────────────────────────────
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'history') loadHistory();
+}
+
+// ── Drag & drop ─────────────────────────────────
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.add('over');
+}
+function handleDragLeave() {
+  document.getElementById('dropZone').classList.remove('over');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  handleDragLeave();
+  const f = e.dataTransfer.files[0];
+  if (f) uploadFile(f);
+}
+function handleFileSelect(e) {
+  const f = e.target.files[0];
+  if (f) uploadFile(f);
+}
+
+async function uploadFile(file) {
+  if (!file.name.endsWith('.csv')) {
+    toast('Please upload a CSV file', 'error'); return;
+  }
+
+  const zone = document.getElementById('dropZone');
+  zone.style.opacity = '0.6'; zone.style.pointerEvents = 'none';
+  toast('Uploading ' + file.name + '...', 'info');
+
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    const d = await res.json();
+
+    zone.style.opacity = ''; zone.style.pointerEvents = '';
+
+    if (d.success) {
+      const info = d.dataset_info;
+      zone.classList.add('loaded');
+      const pill = document.getElementById('filePill');
+      pill.textContent = info.name + '  —  ' + info.source_rows.toLocaleString() + ' rows × ' + info.columns + ' columns';
+      pill.classList.add('show');
+      document.getElementById('datasetBadge').classList.remove('hidden');
+      document.getElementById('generateBtn').removeAttribute('disabled');
+      toast('Dataset loaded: ' + info.source_rows.toLocaleString() + ' rows', 'success');
+    } else {
+      toast(d.error || 'Upload failed', 'error');
+    }
+  } catch (e) {
+    zone.style.opacity = ''; zone.style.pointerEvents = '';
+    toast('Error: ' + e.message, 'error');
+  }
+}
+
+// ── Generate ────────────────────────────────────
+async function doGenerate() {
+  const btn = document.getElementById('generateBtn');
+  const prog = document.getElementById('progressSection');
+  const fill = document.getElementById('progressFill');
+  const txt  = document.getElementById('progressText');
+  const engine = document.querySelector('input[name=eng]:checked')?.value || 'auto';
+  const n = parseInt(document.getElementById('samplesRange').value);
+
+  btn.disabled = true;
+  prog.classList.remove('hidden');
+  document.getElementById('resultsSection').classList.add('hidden');
+
+  const phases = [
+    [8,  'Loading dataset...'],
+    [25, 'Fitting model...'],
+    [55, 'Sampling records...'],
+    [80, 'Computing metrics...'],
+    [95, 'Finalising...'],
+  ];
+  let pct = 0; let pi = 0;
+  const ticker = setInterval(() => {
+    if (pct < 93) {
+      pct = Math.min(93, pct + Math.random() * 3 + 1);
+      fill.style.width = pct + '%';
+      if (pi < phases.length && pct >= phases[pi][0]) {
+        txt.textContent = phases[pi][1]; pi++;
+      }
+    }
+  }, 350);
+
+  try {
+    const d = await api('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ num_samples: n, engine })
+    });
+
+    clearInterval(ticker);
+    fill.style.width = '100%';
+    txt.textContent = 'Complete';
+    await delay(300);
+    prog.classList.add('hidden');
+    fill.style.width = '0%';
+
+    if (d.success) {
+      renderResults(d);
+      toast(n.toLocaleString() + ' records generated using ' + d.engine_used, 'success');
+    } else {
+      toast(d.error || 'Generation failed', 'error');
+    }
+  } catch (e) {
+    clearInterval(ticker);
+    prog.classList.add('hidden');
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── Render results ────────────────────────────────
+function renderResults(d) {
+  const m = d.metrics || {};
+  currentFile = d.filename;
+
+  // Stat cards
+  countUp('rRecords', d.num_generated, '');
+  countUp('rQuality', m.quality_score || 0, '%');
+  countUp('rPrivacy', m.privacy_score || 0, '%');
+  document.getElementById('rEngine').textContent = d.engine_used || '—';
+
+  // Colour quality
+  const q = m.quality_score || 0;
+  const qEl = document.getElementById('rQuality');
+  qEl.className = 'sc-val ' + (q >= 80 ? 'green' : q >= 60 ? 'amber' : '');
+  qEl.style.color = q >= 80 ? 'var(--green)' : q >= 60 ? 'var(--amber)' : 'var(--red)';
+
+  // Big quality
+  const qb = document.getElementById('qBig');
+  qb.textContent = q.toFixed(1) + '%';
+  qb.className = 'quality-num ' + (q >= 80 ? 'q-good' : q >= 60 ? 'q-ok' : 'q-poor');
+  const qg = document.getElementById('qGrade');
+  if (q >= 80) { qg.textContent = 'Excellent'; qg.className = 'quality-grade grade-good'; }
+  else if (q >= 60) { qg.textContent = 'Acceptable'; qg.className = 'quality-grade grade-ok'; }
+  else { qg.textContent = 'Poor'; qg.className = 'quality-grade grade-poor'; }
+
+  // Metric cards
+  document.getElementById('metricCards').innerHTML = [
+    { label: 'Statistical Fidelity',     val: (m.fidelity_score||0).toFixed(1)+'%' },
+    { label: 'Distribution Similarity',  val: (m.distribution_similarity||0).toFixed(1)+'%' },
+    { label: 'Correlation Preservation', val: (m.correlation_similarity||0).toFixed(1)+'%' },
+    { label: 'Privacy Score',            val: (m.privacy_score||0).toFixed(1)+'%' },
+  ].map(c => `<div class="metric-card"><div class="mc-label">${c.label}</div><div class="mc-val">${c.val}</div></div>`).join('');
+
+  // Preview table
+  buildTable('previewTbl', d.columns, d.preview);
+
+  // Download
+  const dl = document.getElementById('dlBtn');
+  dl.href = '/api/download/' + currentFile;
+  dl.download = currentFile;
+  dl.classList.remove('hidden');
+
+  // Quality table
+  buildQualityTable(m.per_column || {});
+
+  // Column analysis
+  buildColumnTable(m.per_column || {});
+
+  // Charts
+  buildCharts(m.chart_data || {});
+
+  document.getElementById('resultsSection').classList.remove('hidden');
+  switchTab('preview', document.querySelector('.tab-btn'));
+}
+
+function buildTable(id, cols, rows) {
+  const w = document.getElementById(id);
+  if (!cols || !rows) { w.innerHTML = '<p style="padding:12px;font-size:13px;">No data</p>'; return; }
+  const show = cols.slice(0, 12);
+  let h = '<table><thead><tr>' + show.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
+  rows.slice(0, 20).forEach(row => {
+    h += '<tr>' + show.map(c => {
+      let v = row[c];
+      if (v === null || v === undefined) return '<td style="color:var(--slate-400)">—</td>';
+      if (typeof v === 'number') v = isFinite(v) ? v.toFixed(3) : '—';
+      return '<td>' + v + '</td>';
+    }).join('') + '</tr>';
+  });
+  h += '</tbody></table>';
+  w.innerHTML = h;
+}
+
+function buildQualityTable(perCol) {
+  const w = document.getElementById('qualityTbl');
+  if (!Object.keys(perCol).length) { w.innerHTML = ''; return; }
+  let h = `<table><thead><tr>
+    <th>Column</th><th>Type</th>
+    <th>Real mean / mode</th><th>Synthetic mean / mode</th>
+    <th>KS score</th><th>Match</th>
+  </tr></thead><tbody>`;
+  Object.entries(perCol).forEach(([col, c]) => {
+    const num = c.type === 'numeric';
+    const rv = num ? (c.real_mean != null ? c.real_mean.toFixed(3) : '—') : (c.real_mode || '—');
+    const sv = num ? (c.synth_mean != null ? c.synth_mean.toFixed(3) : '—') : (c.synth_mode || '—');
+    const ks = num ? c.ks_score.toFixed(1) + '%' : '—';
+    const mp = c.match_pct.toFixed(1) + '%';
+    const color = c.match_pct >= 80 ? 'var(--green)' : c.match_pct >= 60 ? 'var(--amber)' : 'var(--red)';
+    h += `<tr>
+      <td><strong>${col}</strong></td>
+      <td style="color:var(--slate-500)">${c.type}</td>
+      <td>${rv}</td><td>${sv}</td><td>${ks}</td>
+      <td style="font-weight:700;color:${color}">${mp}</td>
+    </tr>`;
+  });
+  h += '</tbody></table>';
+  w.innerHTML = h;
+}
+
+function buildColumnTable(perCol) {
+  const w = document.getElementById('columnsTbl');
+  if (!Object.keys(perCol).length) { w.innerHTML = ''; return; }
+  let h = `<table><thead><tr>
+    <th>Column</th><th>Type</th><th>Real</th><th>Synthetic</th><th>KS stat</th><th>Score</th>
+  </tr></thead><tbody>`;
+  Object.entries(perCol).forEach(([col, c]) => {
+    const num = c.type === 'numeric';
+    const color = c.ks_score >= 80 ? 'var(--green)' : c.ks_score >= 60 ? 'var(--amber)' : 'var(--red)';
+    h += `<tr>
+      <td>${col}</td>
+      <td style="color:var(--slate-500)">${c.type}</td>
+      <td>${num ? c.real_mean.toFixed(3) : c.real_mode}</td>
+      <td>${num ? c.synth_mean.toFixed(3) : c.synth_mode}</td>
+      <td>${num ? (c.ks_stat||0).toFixed(4) : '—'}</td>
+      <td style="font-weight:700;color:${color}">${c.ks_score.toFixed(1)}%</td>
+    </tr>`;
+  });
+  h += '</tbody></table>';
+  w.innerHTML = h;
+}
+
+function buildCharts(chartData) {
+  const grid = document.getElementById('chartGrid');
+  grid.innerHTML = '';
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+
+  const cols = Object.keys(chartData).slice(0, 6);
+  if (!cols.length) {
+    grid.innerHTML = '<p style="font-size:13px;color:var(--slate-500);">No numeric data available for charts.</p>';
+    return;
+  }
+
+  cols.forEach(col => {
+    const cd = chartData[col];
+    const cid = 'c_' + col.replace(/\W/g, '_');
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="chart-box">
+        <div class="chart-title">${col}</div>
+        <canvas id="${cid}"></canvas>
+      </div>
+    `);
+    charts[col] = new Chart(document.getElementById(cid), {
+      type: 'bar',
+      data: {
+        labels: cd.labels,
+        datasets: [
+          { label: 'Real',      data: cd.real,      backgroundColor: 'rgba(29,78,216,0.5)',  borderColor: '#1d4ed8', borderWidth: 1 },
+          { label: 'Synthetic', data: cd.synthetic,  backgroundColor: 'rgba(21,128,61,0.4)', borderColor: '#15803d', borderWidth: 1 },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { font: { size: 11 }, boxWidth: 12 } } },
+        scales: {
+          x: { ticks: { font: { size: 9 }, maxRotation: 40 } },
+          y: { ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  });
+}
+
+// ── Tabs ────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// ── History ─────────────────────────────────────
+async function loadHistory() {
+  try {
+    const d = await api('/api/history');
+    const list = document.getElementById('histList');
+    if (!d.history || !d.history.length) {
+      list.innerHTML = '<p style="font-size:13px;color:var(--slate-500);">No runs yet.</p>'; return;
+    }
+    list.innerHTML = d.history.map(h => {
+      const q = h.quality_score || 0;
+      const color = q >= 80 ? 'var(--green)' : q >= 60 ? 'var(--amber)' : 'var(--red)';
+      return `<div class="hist-row">
+        <div>
+          <div class="hr-ts">${h.timestamp}</div>
+          <div class="hr-title">${h.num_records.toLocaleString()} records &middot; ${h.columns} columns</div>
+          <div class="hr-engine">${h.engine_used}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hist-score" style="color:${color}">${q.toFixed(0)}%</div>
+          <a href="/api/download/${h.filename}" download="${h.filename}"
+             class="btn btn-outline" style="font-size:12px;padding:6px 12px;">Download</a>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    toast('Failed to load history', 'error');
+  }
+}
+
+// ── Utilities ────────────────────────────────────
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  if (res.status === 401) { window.location.href = '/login'; throw new Error('Unauthenticated'); }
+  return res.json();
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function countUp(id, target, suffix) {
+  const el = document.getElementById(id);
+  let cur = 0;
+  const step = Math.max(1, target / 40);
+  const iv = setInterval(() => {
+    cur = Math.min(target, cur + step);
+    el.textContent = (typeof target === 'number' && target > 100
+      ? Math.round(cur).toLocaleString()
+      : cur.toFixed(1)) + suffix;
+    if (cur >= target) {
+      el.textContent = (target > 100 ? Math.round(target).toLocaleString() : target.toFixed(1)) + suffix;
+      clearInterval(iv);
+    }
+  }, 20);
+}
+
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+</script>
+
+</body>
+</html>

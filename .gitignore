@@ -1,0 +1,61 @@
+# ── Python ────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual environments ───────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── IDE ────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Data — keep folder structure, ignore contents
+data/uploads/*
+data/synthetic/*
+!data/uploads/.gitkeep
+!data/synthetic/.gitkeep
+
+# Keep demo data file
+!data/uploads/demo_fraud_transactions.csv
+
+# ── Models (large binary files) ────────────────
+models/
+*.pt
+*.pth
+*.pkl
+*.h5
+*.ckpt
+*.bin
+
+# ── Logs & experiment outputs ──────────────────
+logs/
+wandb/
+mlruns/
+*.log
+
+# ── Secrets & environment ──────────────────────
+.env
+.env.*
+secrets.py
+
+# ── Temp ───────────────────────────────────────
+*.tmp
+*.bak
